@@ -1,0 +1,8 @@
+{
+  "total_failures": 0,
+  "known_limitations": [
+    "Real kitchen/traffic audio WER requires live SARVAM_API_KEY + recorded WAV fixtures.",
+    "Hybrid/proprietary food products are intentionally returned as UNRESOLVED for official FSSAI review."
+  ],
+  "failures": []
+}
