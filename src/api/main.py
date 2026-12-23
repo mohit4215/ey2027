@@ -14,7 +14,10 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.audio.sarvam import SarvamVoiceClient
+from src.audio.stt_saaras import SaarasSTTClient
+from src.audio.tts_bulbul import BulbulTTSClient
 from src.exporters.pack import build_decision_pack, render_pack_html
+from src.graph.pipeline import KhaadyaSetuGraph, KhaadyaSetuState
 from src.graph.state_machine import KhaadyaSetuOrchestrator
 from src.middleware.input_guard import check_audio_duration
 from src.ocr.upload_validator import (
@@ -105,8 +108,23 @@ async def security_headers_and_rate_limit(request: Request, call_next):
 
 
 orchestrator = KhaadyaSetuOrchestrator()
+graph = KhaadyaSetuGraph()
 voice_client = SarvamVoiceClient()
+stt_client = SaarasSTTClient()
+tts_client = BulbulTTSClient()
 FRONTEND_HTML = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+
+
+class V1TurnRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: str = Field(default="v1-session", max_length=64)
+    turn_id: int = Field(default=1, ge=1)
+    user_text: str = ""
+    audio_seconds: float = Field(default=0.0, ge=0.0)
+    current_facts: Optional[BusinessFacts] = None
+    previous_verdict: Optional[EvaluationResult] = None
+    documents: Optional[List[Dict[str, str]]] = None
 
 
 class TurnRequest(BaseModel):
@@ -133,6 +151,73 @@ def serve_ui() -> str:
     if FRONTEND_HTML.exists():
         return FRONTEND_HTML.read_text(encoding="utf-8")
     return "<h1>KhaadyaSetu API running</h1>"
+
+
+@app.post("/api/v1/turn")
+async def process_v1_turn(req: V1TurnRequest) -> Dict[str, Any]:
+    audio_guard = check_audio_duration(req.audio_seconds)
+    if not audio_guard.allowed:
+        return {
+            "refused": True,
+            "blocked_reason": audio_guard.blocked_reason,
+            "reply_hinglish": audio_guard.refusal_hinglish,
+        }
+    stt = await stt_client.transcribe(audio_seconds=req.audio_seconds, text_hint=req.user_text)
+    state = KhaadyaSetuState(
+        session_id=req.session_id,
+        turn_id=req.turn_id,
+        raw_input=stt.transcript,
+        facts=req.current_facts or BusinessFacts(),
+        previous_verdict=req.previous_verdict,
+        ocr_documents=req.documents or [],
+    )
+    out = graph.run(state, stt_ms=stt.stt_ms, extra_cost_inr=stt.est_cost_inr)
+    tts = await tts_client.synthesize(out.reply_hinglish)
+    out.latency_breakdown_ms["tts_ttfb_ms"] = tts.tts_ttfb_ms
+    out.est_cost_inr = round(out.est_cost_inr + tts.est_cost_inr, 4)
+    return {"stt": stt.model_dump(), "state": out.model_dump(), "tts": tts.model_dump()}
+
+
+@app.websocket("/api/v1/voice")
+async def ws_v1_voice(ws: WebSocket) -> None:
+    global _active_ws_count
+    if _active_ws_count >= MAX_WS_CONNECTIONS:
+        await ws.close(code=1013, reason="Max concurrent voice sessions reached")
+        return
+    _active_ws_count += 1
+    await ws.accept()
+    facts = BusinessFacts()
+    prev_verdict: Optional[EvaluationResult] = None
+    turn_id = 0
+    session_id = "ws-v1"
+    try:
+        while True:
+            payload = await asyncio.wait_for(ws.receive_json(), timeout=WS_IDLE_TIMEOUT_SEC)
+            session_id = str(payload.get("session_id", session_id))[:64]
+            audio_sec = float(payload.get("audio_seconds", 0.0))
+            audio_guard = check_audio_duration(audio_sec)
+            if not audio_guard.allowed:
+                await ws.send_json({"error": audio_guard.blocked_reason, "reply_hinglish": audio_guard.refusal_hinglish})
+                continue
+            turn_id += 1
+            stt = await stt_client.transcribe(audio_seconds=audio_sec, text_hint=str(payload.get("text", "")))
+            state = KhaadyaSetuState(
+                session_id=session_id,
+                turn_id=turn_id,
+                raw_input=stt.transcript,
+                facts=facts,
+                previous_verdict=prev_verdict,
+                ocr_documents=payload.get("documents", []),
+            )
+            out = graph.run(state, stt_ms=stt.stt_ms, extra_cost_inr=stt.est_cost_inr)
+            facts = out.facts
+            prev_verdict = out.policy_verdict
+            chunks = [c async for c in tts_client.stream_chunks(out.reply_hinglish)]
+            await ws.send_json({"stt": stt.model_dump(), "state": out.model_dump(), "tts_chunks": chunks})
+    except (WebSocketDisconnect, asyncio.TimeoutError):
+        return
+    finally:
+        _active_ws_count = max(0, _active_ws_count - 1)
 
 
 @app.post("/api/turn")
