@@ -9,9 +9,9 @@ def test_pii_masking_pan_and_aadhaar():
     raw = "My PAN is ABCDE1234F and Aadhaar is 1234 5678 9012."
     masked = mask_pii_text(raw)
     assert "ABCDE1234F" not in masked
-    assert "XXXXXX234F" in masked
+    assert "[PAN_REDACTED]" in masked
     assert "1234 5678 9012" not in masked
-    assert "XXXX-XXXX-9012" in masked
+    assert "[AADHAAR_REDACTED]" in masked
 
 
 def test_ocr_shield_detects_address_punctuation_mismatch():

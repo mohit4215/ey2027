@@ -1,29 +1,108 @@
-"""FastAPI server for KhaadyaSetu with REST endpoints + WebSocket voice loop."""
+"""Hardened FastAPI server for KhaadyaSetu with CORS allowlist, rate limiting, security headers & zero-retention upload."""
 from __future__ import annotations
 
+import asyncio
+import os
+import time
+from collections import defaultdict, deque
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from typing import Any, Deque, Dict, List, Optional
+
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from fastapi.responses import HTMLResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.audio.sarvam import SarvamVoiceClient
 from src.exporters.pack import build_decision_pack, render_pack_html
 from src.graph.state_machine import KhaadyaSetuOrchestrator
-from src.policy_engine.models import BusinessFacts
+from src.middleware.input_guard import check_audio_duration
+from src.ocr.upload_validator import (
+    UploadValidationError,
+    process_upload_zero_retention,
+)
+from src.policy_engine.models import BusinessFacts, EvaluationResult, PathwayDiff
+
+# ── Security Configuration (env-driven, zero hardcoded secrets) ──────────────
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000").split(",")
+    if o.strip() and o.strip() != "*"
+]
+RATE_LIMIT_PER_MIN = int(os.getenv("RATE_LIMIT_PER_MIN", "60"))
+MAX_WS_CONNECTIONS = int(os.getenv("MAX_WS_CONNECTIONS", "50"))
+WS_IDLE_TIMEOUT_SEC = int(os.getenv("WS_IDLE_TIMEOUT_SEC", "120"))
+
+
+class SlidingWindowRateLimiter:
+    """Lightweight per-IP / per-session sliding window rate limiter."""
+
+    def __init__(self, limit_per_minute: int = 60) -> None:
+        self.limit = limit_per_minute
+        self._hits: Dict[str, Deque[float]] = defaultdict(deque)
+
+    def allow(self, key: str) -> bool:
+        now = time.monotonic()
+        q = self._hits[key]
+        while q and now - q[0] > 60.0:
+            q.popleft()
+        if len(q) >= self.limit:
+            return False
+        q.append(now)
+        return True
+
+
+rate_limiter = SlidingWindowRateLimiter(RATE_LIMIT_PER_MIN)
+_active_ws_count = 0
 
 app = FastAPI(
     title="KhaadyaSetu API",
     description="Voice-First Hinglish Navigator for Indian MSME FSSAI Compliance (April 2026 Reform)",
-    version="0.1.0",
+    version="0.2.0",
 )
+
+# Strict CORS allowlist (never '*' in production)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS or ["http://127.0.0.1:8000"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Session-Id"],
 )
+
+
+@app.middleware("http")
+async def security_headers_and_rate_limit(request: Request, call_next):
+    client_ip = request.client.host if request.client else "unknown"
+    session_key = request.headers.get("X-Session-Id", "")
+    if request.url.path.startswith("/api/"):
+        if not rate_limiter.allow(f"ip:{client_ip}") or (
+            session_key and not rate_limiter.allow(f"sess:{session_key}")
+        ):
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "error": "RATE_LIMITED",
+                    "message_hinglish": "Bahut zyada requests aa rahi hain. Kripya ek minute baad try karein.",
+                },
+            )
+    try:
+        response = await call_next(request)
+    except Exception:
+        # Never leak stack traces or environment secrets to clients
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": "INTERNAL_ERROR",
+                "message_hinglish": "Server par temporary samasya aayi hai. Kripya thodi der baad try karein.",
+            },
+        )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
 
 orchestrator = KhaadyaSetuOrchestrator()
 voice_client = SarvamVoiceClient()
@@ -31,7 +110,9 @@ FRONTEND_HTML = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 
 
 class TurnRequest(BaseModel):
-    session_id: str = "demo-session"
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: str = Field(default="demo-session", max_length=64)
     user_text: str
     current_facts: Optional[BusinessFacts] = None
     documents: Optional[List[Dict[str, str]]] = None
@@ -66,6 +147,28 @@ def process_turn(req: TurnRequest) -> Dict[str, Any]:
     return res
 
 
+@app.post("/api/upload")
+async def upload_document(request: Request) -> Dict[str, Any]:
+    """
+    Zero-retention document upload endpoint.
+    Validates magic bytes (PDF/JPEG/PNG), size (<=5MB), EXIF stripping & PDF encryption.
+    """
+    filename = request.headers.get("X-Filename", "document")
+    data = await request.body()
+    try:
+        result, tmp_dir = process_upload_zero_retention(data, filename=filename)
+        return {
+            "accepted": True,
+            "zero_retention_wiped": not tmp_dir.exists(),
+            **result,
+        }
+    except UploadValidationError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"error": exc.code, "message_hinglish": exc.message_hinglish},
+        )
+
+
 @app.post("/api/decision-pack")
 def generate_decision_pack(req: TurnRequest) -> Dict[str, Any]:
     res = orchestrator.handle_turn(
@@ -76,7 +179,6 @@ def generate_decision_pack(req: TurnRequest) -> Dict[str, Any]:
     )
     if res.get("refused") or not res.get("evaluation"):
         return res
-    from src.policy_engine.models import EvaluationResult, PathwayDiff
     facts = BusinessFacts(**res["facts"])
     ev = EvaluationResult(**res["evaluation"])
     diff = PathwayDiff(**res["diff"]) if res.get("diff") else None
@@ -86,19 +188,31 @@ def generate_decision_pack(req: TurnRequest) -> Dict[str, Any]:
 
 @app.websocket("/ws/voice")
 async def ws_voice(ws: WebSocket) -> None:
+    global _active_ws_count
+    if _active_ws_count >= MAX_WS_CONNECTIONS:
+        await ws.close(code=1013, reason="Max concurrent voice sessions reached")
+        return
+    _active_ws_count += 1
     await ws.accept()
     facts = BusinessFacts()
     session_id = "ws-session"
     try:
         while True:
-            payload = await ws.receive_json()
-            session_id = payload.get("session_id", session_id)
-            text = payload.get("text", "")
+            payload = await asyncio.wait_for(ws.receive_json(), timeout=WS_IDLE_TIMEOUT_SEC)
+            session_id = str(payload.get("session_id", session_id))[:64]
+            audio_sec = float(payload.get("audio_seconds", 0.0))
+            audio_guard = check_audio_duration(audio_sec)
+            if not audio_guard.allowed:
+                await ws.send_json({"error": audio_guard.blocked_reason, "reply_hinglish": audio_guard.refusal_hinglish})
+                continue
+            text = str(payload.get("text", ""))
             docs = payload.get("documents", [])
             stt = voice_client.transcribe(text_hint=text)
             res = orchestrator.handle_turn(session_id, stt["transcript"], facts, docs)
             facts = BusinessFacts(**res["facts"])
             tts = voice_client.synthesize(res["reply_hinglish"])
             await ws.send_json({"stt": stt, "turn": res, "tts": tts})
-    except WebSocketDisconnect:
+    except (WebSocketDisconnect, asyncio.TimeoutError):
         return
+    finally:
+        _active_ws_count = max(0, _active_ws_count - 1)

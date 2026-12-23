@@ -5,6 +5,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from src.middleware.input_guard import check_text_input, validate_llm_facts
 from src.middleware.pii_audit import AuditLogger, mask_pii_text
 from src.ocr.shield import AntiReversionShield
 from src.policy_engine.engine import PolicyEngine
@@ -172,20 +173,22 @@ class KhaadyaSetuOrchestrator:
         documents: Optional[List[Dict[str, str]]] = None,
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
-        masked_text = mask_pii_text(user_text)
+        guard = check_text_input(user_text)
+        masked_text = mask_pii_text(guard.sanitized_text if guard.allowed else user_text[:200])
         facts = current_facts or BusinessFacts()
 
-        # Hard guardrail: refuse general MSME queries
-        if self.engine.is_out_of_scope(masked_text):
-            reply = (
-                "Main sirf FSSAI (FoSCoS) food registration aur licensing mein madad karta hoon. "
-                "GST, income tax, loan ya marketing ke sawaal is scope ke bahar hain."
+        # Hard guardrail: block prompt injection, oversized payloads & out-of-scope queries
+        if not guard.allowed:
+            self.audit.log(
+                session_id,
+                f"guard_blocked:{guard.blocked_reason}",
+                {"text": masked_text, "flags": guard.flags},
             )
-            self.audit.log(session_id, "out_of_scope_refusal", {"text": masked_text})
             return {
                 "session_id": session_id,
                 "refused": True,
-                "reply_hinglish": reply,
+                "blocked_reason": guard.blocked_reason,
+                "reply_hinglish": guard.refusal_hinglish,
                 "facts": facts.model_dump(),
                 "evaluation": None,
                 "diff": None,
@@ -195,7 +198,23 @@ class KhaadyaSetuOrchestrator:
             }
 
         old_eval = self.engine.evaluate(facts) if (facts.kob or facts.annual_turnover_inr is not None) else None
-        new_facts, updated_fields = extract_facts_hinglish(masked_text, facts)
+        raw_new_facts, updated_fields = extract_facts_hinglish(masked_text, facts)
+        strict_facts, schema_err = validate_llm_facts(raw_new_facts.model_dump())
+        if schema_err or strict_facts is None:
+            self.audit.log(session_id, "schema_validation_failed", {"error": schema_err})
+            return {
+                "session_id": session_id,
+                "refused": True,
+                "blocked_reason": "INVALID_EXTRACTED_SCHEMA",
+                "reply_hinglish": "Extracted business facts invalid hain. Kripya apni details saaf-saaf dobara batayein.",
+                "facts": facts.model_dump(),
+                "evaluation": None,
+                "diff": None,
+                "ocr_report": None,
+                "citations": [],
+                "policy_latency_ms": round((time.perf_counter() - t0) * 1000, 2),
+            }
+        new_facts = BusinessFacts(**strict_facts.model_dump())
 
         ocr_report = self.shield.check_documents(documents or []) if documents else None
         ocr_blockers = ocr_report["blocker_messages"] if ocr_report else []
