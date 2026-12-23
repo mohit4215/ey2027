@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KhaadyaSetu · Voice-First FSSAI Navigator</title>
+<style>
+  :root {
+    --bg: #0f1018; --card: #191a26; --border: #2c2e42;
+    --gold: #ffe600; --teal: #14b8a6; --coral: #f43f5e;
+    --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; padding: 16px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; background: var(--card); border: 1px solid var(--border);
+    border-top: 4px solid var(--gold); border-radius: 10px; margin-bottom: 14px;
+  }
+  header h1 { font-size: 20px; }
+  header span { color: var(--gold); font-size: 12px; font-weight: 700; }
+  .pill {
+    font-size: 11px; padding: 4px 10px; border-radius: 999px;
+    background: #1e293b; color: var(--teal); font-weight: 700;
+  }
+  .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 10px; }
+  #chat { height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .msg { padding: 9px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; max-width: 90%; }
+  .user { background: #312e81; align-self: flex-end; }
+  .bot { background: #134e4a; align-self: flex-start; }
+  .warn { background: #4c0519; border: 1px solid var(--coral); align-self: flex-start; }
+  .controls { display: flex; gap: 8px; }
+  input[type=text] {
+    flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f1018; color: var(--text); font-size: 13px;
+  }
+  button {
+    padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700;
+    cursor: pointer; font-size: 13px;
+  }
+  .btn-gold { background: var(--gold); color: #161622; }
+  .btn-teal { background: var(--teal); color: #0f172a; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .preset { background: #26283b; color: #cbd5e1; font-size: 11px; padding: 5px 8px; border-radius: 6px; }
+  .kv { font-size: 12px; margin-bottom: 6px; color: var(--muted); }
+  .kv strong { color: var(--text); }
+  .diff {
+    margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+    background: #3f2e00; border: 1px solid var(--gold); color: var(--gold);
+    font-size: 12px; font-weight: 700;
+  }
+  .footer-note { font-size: 11px; color: var(--muted); margin-top: 10px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>KhaadyaSetu <span style="font-weight:400;">खाद्यसेतु</span></h1>
+      <span>EY Techathon 7.0 · PS 3 · FSSAI (April 2026 Reform)</span>
+    </div>
+    <div class="pill">ADVISORY DRAFT ONLY</div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Hinglish Voice &amp; Chat Navigator</h2>
+      <div id="chat">
+        <div class="msg bot">Namaste! Apna food business aur saal ka approximate turnover batayein (Hinglish mein).</div>
+      </div>
+      <div class="controls">
+        <input id="inp" type="text" placeholder="e.g., Mera achaar business hai Jaipur mein, 40 lakh turnover..." />
+        <button class="btn-gold" onclick="sendTurn()">Send</button>
+        <button class="btn-teal" onclick="exportPack()">Pack</button>
+      </div>
+      <div class="presets">
+        <button class="preset" onclick="quick('Mera achaar business hai Jaipur mein, saal ka 40 lakh turnover hai.')">1. ₹40L Achaar Mfg</button>
+        <button class="preset" onclick="quick('Ab hum Amazon aur Swiggy pe bhi sell karne ki soch rahe hain.')">2. Flip → Amazon/Swiggy</button>
+        <button class="preset" onclick="quick('Kya mujhe Tatkal license mil sakta hai?')">3. Tatkal Check</button>
+        <button class="preset" onclick="quick('Homemade fermented achaar + herbal immunity powder mix.')">4. Hybrid Ambiguity</button>
+        <button class="preset" onclick="quick('GST filing kaise karni hai?')">5. Out-of-Scope</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Deterministic State</h2>
+      <div id="state">
+        <p class="kv">Pathway: <strong>—</strong></p>
+        <p class="kv">Form / Fee: <strong>—</strong></p>
+        <p class="kv">Confidence: <strong>—</strong></p>
+        <p class="kv">Rule ID: <strong>—</strong></p>
+        <p class="kv">Tatkal: <strong>—</strong></p>
+        <p class="kv">Missing Docs: <strong>—</strong></p>
+      </div>
+      <div id="diffBox"></div>
+    </div>
+  </div>
+  <p class="footer-note">KhaadyaSetu never submits applications to FoSCoS or certifies regulatory approval. Policy Engine: fssai_rules_2026_04.yaml</p>
+</div>
+<script>
+let currentFacts = null;
+function addMsg(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = text;
+  const chat = document.getElementById('chat');
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+function quick(txt) {
+  document.getElementById('inp').value = txt;
+  sendTurn();
+}
+async function sendTurn() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  addMsg(text, 'user');
+  const resp = await fetch('/api/turn', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({session_id: 'web-demo', user_text: text, current_facts: currentFacts})
+  });
+  const data = await resp.json();
+  currentFacts = data.facts;
+  addMsg(data.reply_hinglish, data.refused || (data.evaluation && data.evaluation.escalation_required) ? 'warn' : 'bot');
+  if (data.evaluation) {
+    const ev = data.evaluation;
+    document.getElementById('state').innerHTML = `
+      <p class="kv">Pathway: <strong>${ev.pathway}</strong></p>
+      <p class="kv">Form / Fee: <strong>${ev.form || '—'} · ${ev.fee_range_inr || '—'}</strong></p>
+      <p class="kv">Confidence: <strong>${ev.confidence}</strong></p>
+      <p class="kv">Rule ID: <strong>${ev.primary_rule_id}</strong></p>
+      <p class="kv">Tatkal: <strong>${ev.tatkal.status}</strong></p>
+      <p class="kv">Missing Docs: <strong>${ev.missing_documents.length}</strong></p>
+    `;
+  }
+  document.getElementById('diffBox').innerHTML = data.diff && data.diff.pathway_changed
+    ? `<div class="diff">${data.diff.summary}</div>` : '';
+}
+async function exportPack() {
+  const resp = await fetch('/api/decision-pack', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({session_id: 'web-demo', user_text: 'generate decision pack', current_facts: currentFacts})
+  });
+  const data = await resp.json();
+  if (data.html) {
+    const w = window.open('', '_blank');
+    w.document.write(data.html);
+    w.document.close();
+  }
+}
+</script>
+</body>
+</html>

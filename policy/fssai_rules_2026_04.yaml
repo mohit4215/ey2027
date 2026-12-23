@@ -1,0 +1,87 @@
+version: "2026.04.01"
+effective_date: "2026-04-01"
+source_authority: "MoHFW / FSSAI (PIB March 2026 Notification)"
+jurisdiction: "India (FoSCoS - foscos.fssai.gov.in)"
+validity_model: "perpetual"
+annual_compliance_note: "Perpetual validity applies; annual fees and compliance filings are still required to prevent deemed suspension."
+
+thresholds:
+  basic_max_turnover_inr: 15000000      # ₹1.5 Crore (expanded 12.5x from pre-2026 ₹12L)
+  state_max_turnover_inr: 500000000     # ₹50 Crore (expanded from pre-2026 ₹20Cr)
+
+fees_inr_per_year:
+  BASIC_REGISTRATION:
+    form: "Form A"
+    min_fee: 100
+    max_fee: 100
+    default_fee: 100
+    rule_id: "FSSAI-2026-BASIC-01"
+    citation: "MoHFW/PIB March 2026 Reform (Eff. 01 Apr 2026) — Basic Registration up to ₹1.5 Cr"
+  STATE_LICENSE:
+    form: "Form B"
+    min_fee: 2000
+    max_fee: 5000
+    default_fee: 3000
+    rule_id: "FSSAI-2026-STATE-02"
+    citation: "MoHFW/PIB March 2026 Reform (Eff. 01 Apr 2026) — State License >₹1.5 Cr to ₹50 Cr"
+  CENTRAL_LICENSE:
+    form: "Form B"
+    min_fee: 7500
+    max_fee: 7500
+    default_fee: 7500
+    rule_id: "FSSAI-2026-CENT-03"
+    citation: "MoHFW/PIB March 2026 Reform (Eff. 01 Apr 2026) — Central License >₹50 Cr"
+
+central_mandatory_triggers:
+  - field: "is_ecommerce"
+    rule_id: "FSSAI-2026-CENT-ECOM-04"
+    reason: "E-commerce food business operators and marketplace sellers (e.g., Amazon, Swiggy, Zomato, Flipkart) require a Central License regardless of turnover."
+    citation: "FSSAI Licensing & Registration Regulations — E-Commerce FBO Mandate (Reaffirmed 2026)"
+  - field: "is_importer"
+    rule_id: "FSSAI-2026-CENT-IMP-05"
+    reason: "Food importers require a Central License regardless of annual turnover."
+    citation: "FSSAI Licensing & Registration Regulations — Importer Mandate"
+  - field: "is_exporter"
+    rule_id: "FSSAI-2026-CENT-EXP-06"
+    reason: "Food exporters / 100% EOUs require a Central License regardless of annual turnover."
+    citation: "FSSAI Licensing & Registration Regulations — Exporter Mandate"
+  - field: "is_multi_state"
+    rule_id: "FSSAI-2026-CENT-MS-07"
+    reason: "Head office / operations spanning multiple states require a Central License."
+    citation: "FSSAI Licensing & Registration Regulations — Multi-State Mandate"
+
+tatkal:
+  rule_id: "FSSAI-2024-TATKAL-08"
+  citation: "PIB / FSSAI FoSCoS Tatkal Licensing Guidelines (Mid-2024, active 2026)"
+  eligible_kobs:
+    - "RETAILER"
+    - "WHOLESALER"
+    - "DISTRIBUTOR"
+    - "TRANSPORTER"
+    - "STORAGE"
+  ineligible_kobs:
+    - "MANUFACTURER"
+    - "PROCESSOR"
+    - "REPACKER"
+    - "CLOUD_KITCHEN"
+    - "RESTAURANT"
+    - "CATERER"
+
+reversion_risk:
+  window_days: 30
+  rule_id: "FSSAI-FOSCOS-REV-09"
+  citation: "FoSCoS Application Processing Rules — 30-day Reverted for Clarification window"
+  warning_hi: "PAN, Bijli Bill, Rent Agreement ya Udyam mein naam/address mismatch hone par FoSCoS 'Reverted for Clarification' lagata hai. 30 din mein reply na karne par application auto-reject hokar fee forfeit ho sakti hai."
+
+out_of_scope_keywords:
+  - "gst"
+  - "income tax"
+  - "itr"
+  - "mudra loan"
+  - "business loan"
+  - "trademark"
+  - "copyright"
+  - "marketing"
+  - "sales strategy"
+  - "social media"
+  - "seo"

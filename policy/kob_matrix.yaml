@@ -1,0 +1,210 @@
+version: "2026.04.01"
+
+kind_of_business:
+  MANUFACTURER:
+    label: "Manufacturer / Food Processor"
+    is_manufacturing: true
+    tatkal_eligible: false
+  PROCESSOR:
+    label: "Food Processing Unit"
+    is_manufacturing: true
+    tatkal_eligible: false
+  REPACKER:
+    label: "Food Repacker / Relabeller"
+    is_manufacturing: true
+    tatkal_eligible: false
+  RETAILER:
+    label: "Retailer"
+    is_manufacturing: false
+    tatkal_eligible: true
+  WHOLESALER:
+    label: "Wholesaler"
+    is_manufacturing: false
+    tatkal_eligible: true
+  DISTRIBUTOR:
+    label: "Distributor"
+    is_manufacturing: false
+    tatkal_eligible: true
+  TRANSPORTER:
+    label: "Food Transporter"
+    is_manufacturing: false
+    tatkal_eligible: true
+  STORAGE:
+    label: "Storage / Cold Chain"
+    is_manufacturing: false
+    tatkal_eligible: true
+  CLOUD_KITCHEN:
+    label: "Cloud Kitchen / Home Kitchen"
+    is_manufacturing: false
+    tatkal_eligible: false
+  RESTAURANT:
+    label: "Restaurant / Hotel / Cafe"
+    is_manufacturing: false
+    tatkal_eligible: false
+  CATERER:
+    label: "Caterer"
+    is_manufacturing: false
+    tatkal_eligible: false
+
+hybrid_ambiguity_keywords:
+  - "herbal"
+  - "immunity"
+  - "ayurvedic"
+  - "nutraceutical"
+  - "supplement"
+  - "medicinal"
+  - "health supplement"
+  - "ayush"
+  - "novel food"
+  - "proprietary"
+
+document_requirements:
+  BASIC_REGISTRATION:
+    mandatory:
+      - id: "PHOTO_APPLICANT"
+        name: "Passport-size Photograph of Applicant"
+        format: "JPEG/PNG (<3 MB)"
+        authority: "Self / Applicant"
+        citation: "FoSCoS Form A Document Checklist"
+      - id: "ID_PROOF"
+        name: "Identity Proof (PAN / Aadhaar / Voter ID / Driving License)"
+        format: "PDF/JPEG"
+        authority: "UIDAI / IT Dept / ECI"
+        citation: "FoSCoS Form A Document Checklist (PAN mandatory for deduplication)"
+      - id: "PREMISES_PROOF"
+        name: "Proof of Business Address (Electricity Bill / Water Bill / Rent Agreement)"
+        format: "PDF/JPEG"
+        authority: "DISCOM / Landlord / Municipal Body"
+        citation: "FoSCoS Form A Document Checklist"
+      - id: "FOOD_CATEGORY_LIST"
+        name: "Food Category & Product Details"
+        format: "Structured list in Form A"
+        authority: "Self-declared"
+        citation: "FoSCoS Form A"
+    conditional: []
+
+  STATE_LICENSE:
+    mandatory:
+      - id: "FORM_B_SIGNED"
+        name: "Completed & Signed Form B"
+        format: "PDF"
+        authority: "Proprietor / Partner / Director"
+        citation: "FoSCoS Form B Mandatory Documents"
+      - id: "ID_PROOF"
+        name: "Identity & PAN Proof of Authorized Signatory"
+        format: "PDF/JPEG"
+        authority: "IT Dept / UIDAI"
+        citation: "FoSCoS Mandatory PAN Integration"
+      - id: "PREMISES_PROOF"
+        name: "Proof of Premises (Sale Deed / Rent Agreement / Electricity Bill)"
+        format: "PDF"
+        authority: "DISCOM / Sub-Registrar / Landlord"
+        citation: "FoSCoS Form B Mandatory Documents"
+      - id: "CONSTITUTION_PROOF"
+        name: "Business Constitution Proof (Self-declaration / Partnership Deed / CoI+MoA+AoA)"
+        format: "PDF"
+        authority: "RoC / Notary / Self"
+        citation: "FoSCoS Form B Mandatory Documents"
+      - id: "FSMP_PLAN"
+        name: "Food Safety Management Plan (FSMP)"
+        format: "PDF"
+        authority: "FBO / Qualified Food Safety Supervisor"
+        citation: "FSS Licensing Regulations — Schedule 4"
+      - id: "FOOD_CATEGORY_LIST"
+        name: "Food Category & Product List"
+        format: "Structured list"
+        authority: "Self-declared"
+        citation: "FoSCoS Form B"
+    conditional:
+      - id: "BLUEPRINT_LAYOUT"
+        name: "Dimensioned Blueprint / Layout Plan (meters / sq. meters)"
+        trigger: "is_manufacturing"
+        format: "PDF"
+        authority: "Architect / Engineer"
+        citation: "FoSCoS Form B — Manufacturing Units"
+      - id: "MACHINERY_LIST"
+        name: "List of Machinery & Equipment with Horsepower & Capacity"
+        trigger: "is_manufacturing"
+        format: "PDF"
+        authority: "Self / Unit Engineer"
+        citation: "FoSCoS Form B — Manufacturing Units"
+      - id: "WATER_TEST_REPORT"
+        name: "Chemical & Bacteriological Water Testing Report"
+        trigger: "uses_water_as_ingredient"
+        format: "PDF"
+        authority: "NABL-accredited / Govt-recognized Lab"
+        citation: "FoSCoS Form B — Water as Ingredient"
+
+  CENTRAL_LICENSE:
+    mandatory:
+      - id: "FORM_B_SIGNED"
+        name: "Completed & Signed Form B"
+        format: "PDF"
+        authority: "Proprietor / Partner / Director"
+        citation: "FoSCoS Form B Mandatory Documents"
+      - id: "ID_PROOF"
+        name: "Identity & PAN Proof of Authorized Signatory"
+        format: "PDF/JPEG"
+        authority: "IT Dept / UIDAI"
+        citation: "FoSCoS Mandatory PAN Integration"
+      - id: "PREMISES_PROOF"
+        name: "Proof of Premises (Sale Deed / Rent Agreement / Electricity Bill)"
+        format: "PDF"
+        authority: "DISCOM / Sub-Registrar / Landlord"
+        citation: "FoSCoS Form B Mandatory Documents"
+      - id: "CONSTITUTION_PROOF"
+        name: "Business Constitution Proof (Self-declaration / Partnership Deed / CoI+MoA+AoA)"
+        format: "PDF"
+        authority: "RoC / Notary / Self"
+        citation: "FoSCoS Form B Mandatory Documents"
+      - id: "FSMP_PLAN"
+        name: "Food Safety Management Plan (FSMP)"
+        format: "PDF"
+        authority: "FBO / Qualified Food Safety Supervisor"
+        citation: "FSS Licensing Regulations — Schedule 4"
+      - id: "FOOD_CATEGORY_LIST"
+        name: "Food Category & Product List"
+        format: "Structured list"
+        authority: "Self-declared"
+        citation: "FoSCoS Form B"
+      - id: "CENTRAL_DECLARATION"
+        name: "Central Licensing Authority Operational Declaration"
+        format: "PDF"
+        authority: "Authorized Signatory"
+        citation: "FoSCoS Central License Checklist"
+      - id: "RECALL_PLAN"
+        name: "Product Recall Plan"
+        format: "PDF"
+        authority: "FBO Quality Head"
+        citation: "FSS (Food Recall Procedure) Regulations"
+    conditional:
+      - id: "BLUEPRINT_LAYOUT"
+        name: "Dimensioned Blueprint / Layout Plan (meters / sq. meters)"
+        trigger: "is_manufacturing"
+        format: "PDF"
+        authority: "Architect / Engineer"
+        citation: "FoSCoS Form B — Manufacturing Units"
+      - id: "MACHINERY_LIST"
+        name: "List of Machinery & Equipment with Horsepower & Capacity"
+        trigger: "is_manufacturing"
+        format: "PDF"
+        authority: "Self / Unit Engineer"
+        citation: "FoSCoS Form B — Manufacturing Units"
+      - id: "WATER_TEST_REPORT"
+        name: "Chemical & Bacteriological Water Testing Report"
+        trigger: "uses_water_as_ingredient"
+        format: "PDF"
+        authority: "NABL-accredited / Govt-recognized Lab"
+        citation: "FoSCoS Form B — Water as Ingredient"
+      - id: "IEC_CERTIFICATE"
+        name: "Import Export Code (IEC) Certificate"
+        trigger: "is_import_or_export"
+        format: "PDF"
+        authority: "DGFT (Directorate General of Foreign Trade)"
+        citation: "FoSCoS Central License — Importers/Exporters"
+      - id: "VEHICLE_LIST"
+        name: "List of Vehicle Numbers & Cold Storage Details"
+        trigger: "is_transporter"
+        format: "PDF"
+        authority: "RTO / Self"
+        citation: "FoSCoS Transporter Checklist"

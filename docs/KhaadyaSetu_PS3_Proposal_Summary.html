@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KhaadyaSetu — EY Techathon 7.0 (PS 3) Proposal</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm 14mm;
+    @bottom-left {
+      content: "EY Techathon 7.0  ·  Problem Statement 3 (AI for Every Business)  ·  KhaadyaSetu";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #64748B;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #64748B;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, Arial, sans-serif;
+    color: #1E293B;
+    font-size: 9.2pt;
+    line-height: 1.48;
+    background: #FFFFFF;
+  }
+  .cover {
+    background: #161622;
+    color: #FFFFFF;
+    padding: 26px 28px 22px 28px;
+    border-top: 6px solid #FFE600;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  .kicker {
+    display: inline-block;
+    background: #FFE600;
+    color: #161622;
+    font-size: 7.6pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 3px 9px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .cover h1 {
+    font-size: 28pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .cover .sub {
+    color: #FFE600;
+    font-size: 11.5pt;
+    font-style: italic;
+    margin-top: 4px;
+    margin-bottom: 10px;
+  }
+  .cover p {
+    color: #CBD5E1;
+    font-size: 9.6pt;
+    max-width: 96%;
+    line-height: 1.48;
+  }
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #32324A;
+  }
+  .meta-item .lbl { font-size: 7pt; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .meta-item .val { font-size: 8.8pt; font-weight: 700; color: #FFFFFF; margin-top: 2px; }
+
+  h2 {
+    font-size: 12.5pt;
+    font-weight: 800;
+    color: #161622;
+    margin: 15px 0 7px 0;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #FFE600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 .num {
+    background: #161622;
+    color: #FFE600;
+    font-size: 8pt;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  h3 {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #161622;
+    margin: 8px 0 3px 0;
+  }
+  p { margin-bottom: 6px; }
+  ul { margin-left: 16px; margin-bottom: 6px; }
+  li { margin-bottom: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin: 8px 0 12px 0;
+  }
+  .kpi {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #0D9488;
+    border-radius: 5px;
+    padding: 9px 10px;
+  }
+  .kpi.gold { border-top-color: #C98A00; }
+  .kpi.coral { border-top-color: #E11D48; }
+  .kpi.indigo { border-top-color: #4338CA; }
+  .kpi .big { font-size: 15.5pt; font-weight: 800; color: #161622; line-height: 1.1; }
+  .kpi .desc { font-size: 7.4pt; color: #64748B; margin-top: 3px; line-height: 1.25; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 6px 0 10px 0;
+  }
+  .card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 5px;
+    padding: 10px 12px;
+  }
+  .card.teal { border-top: 3px solid #0D9488; background: #F0FDFA; }
+  .card.coral { border-top: 3px solid #E11D48; background: #FFF1F2; }
+  .card.navy { background: #161622; color: #E2E8F0; border: none; border-left: 4px solid #FFE600; }
+  .card.navy h3 { color: #FFE600; margin-top: 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 7px 0 10px 0;
+    font-size: 8.1pt;
+  }
+  th {
+    background: #161622;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 700;
+    border: 1px solid #161622;
+  }
+  td {
+    padding: 5.5px 8px;
+    border: 1px solid #E2E8F0;
+    vertical-align: top;
+    line-height: 1.32;
+  }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .badge {
+    display: inline-block;
+    padding: 1.5px 6px;
+    border-radius: 3px;
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .b-teal { background: #CCFBF1; color: #0F766E; }
+  .b-amber { background: #FEF3C7; color: #92400E; }
+  .b-gray { background: #E2E8F0; color: #475569; }
+  .b-coral { background: #FFE4E6; color: #BE123C; }
+  .b-indigo { background: #E0E7FF; color: #3730A3; }
+
+  .page-break { page-break-before: always; }
+  .chart-box {
+    border: 1px solid #E2E8F0;
+    border-radius: 5px;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    margin: 6px 0 10px 0;
+  }
+  .chart-title {
+    font-size: 7.8pt;
+    font-weight: 800;
+    color: #161622;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0;
+  }
+  .flow-step {
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #161622;
+    border-radius: 5px;
+    padding: 8px 9px;
+    background: #FFFFFF;
+  }
+  .flow-step.s1 { border-top-color: #4338CA; }
+  .flow-step.s2 { border-top-color: #161622; }
+  .flow-step.s3 { border-top-color: #0D9488; }
+  .flow-step.s4 { border-top-color: #C98A00; }
+  .flow-step .stitle { font-size: 7.4pt; font-weight: 800; color: #161622; text-transform: uppercase; margin-bottom: 4px; }
+  .flow-step ul { margin-left: 12px; font-size: 7.6pt; line-height: 1.32; }
+  .caption { font-size: 7.2pt; color: #64748B; font-style: italic; margin-top: 3px; }
+  .sources li { font-size: 7.8pt; color: #334155; margin-bottom: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ COVER / HEADER ═══ -->
+<div class="cover">
+  <div class="kicker">EY Techathon 7.0 · Round 1 Idea Submission</div>
+  <h1>KhaadyaSetu</h1>
+  <div class="sub">खाद्यसेतु — Voice-First Hinglish Navigator for Indian MSME FSSAI Compliance</div>
+  <p>
+    A neuro-symbolic, voice-first Government Interface Navigator built for one high-impact Indian MSME journey:
+    <strong>FSSAI Food License &amp; Registration on FoSCoS</strong>. KhaadyaSetu turns casual Hinglish speech and
+    uploaded documents into an auditable <strong>Regulatory-Readiness Decision Pack</strong>, a draft mock submission,
+    or a structured official-clarification escalation — grounded in the <strong>April 2026 FSSAI regulatory reform</strong>
+    and operating at roughly <strong>₹5 per journey</strong> (vs. ₹1,000–₹3,000 consultant fees).
+  </p>
+  <div class="meta-strip">
+    <div class="meta-item"><div class="lbl">Mission</div><div class="val">PS 3 · AI for Every Business</div></div>
+    <div class="meta-item"><div class="lbl">Regulatory Scope</div><div class="val">FSSAI / FoSCoS Only</div></div>
+    <div class="meta-item"><div class="lbl">Voice Language</div><div class="val">Hinglish (Hi–En Code-Mix)</div></div>
+    <div class="meta-item"><div class="lbl">Authority Boundary</div><div class="val">Advisory &amp; Draft Only</div></div>
+  </div>
+</div>
+
+<!-- ═══ EXECUTIVE KPIs ═══ -->
+<div class="kpi-grid">
+  <div class="kpi"><div class="big">74.33 L</div><div class="desc">Active FSSAI registrations &amp; licenses in India (Mid-2026, FoSCoS)</div></div>
+  <div class="kpi gold"><div class="big">61.79 L</div><div class="desc">Basic Registrations — <strong>83%</strong> of all FBOs are micro-units</div></div>
+  <div class="kpi coral"><div class="big">10×–30×</div><div class="desc">Consultant markup (₹1K–₹3K) on a ₹100/yr Basic FSSAI fee</div></div>
+  <div class="kpi indigo"><div class="big">₹5.10</div><div class="desc">Est. KhaadyaSetu AI operating cost per full 6-min MSME session</div></div>
+</div>
+
+<!-- ═══ SECTION 1: PROBLEM & MARKET RESEARCH ═══ -->
+<h2><span class="num">01</span> Problem Statement &amp; 2026 Market Research</h2>
+<p>
+  India's MSME formalization wave has crossed <strong>10+ crore cumulative registrations</strong> across Udyam (~5.70 Cr) and the
+  Udyam Assist Platform (~4.70 Cr), with <strong>99.39% micro-enterprises</strong> and <strong>37.8% women-led</strong> businesses
+  (accounting for ~31% of GDP and ~48.5% of merchandise exports). Food products rank among the top manufacturing and processing
+  categories in rural and tier-2/3 districts. Yet entering the formal food economy requires navigating <strong>FoSCoS</strong>
+  (<code>foscos.fssai.gov.in</code>) — a portal designed around dense English legal taxonomy.
+</p>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Four Root Causes of Friction</h3>
+    <ul>
+      <li><strong>Language &amp; Jargon Barrier:</strong> Micro-founders speak Hinglish/regional languages; FoSCoS demands exact <em>Kind of Business (KoB)</em> and food category codes in English.</li>
+      <li><strong>The Middleman "Compliance Tax":</strong> Consultants charge ₹1,000–₹3,000 for Basic Registration (₹100 govt fee), ₹3,000–₹8,000+ for State, and ₹8,000–₹25,000+ for Central.</li>
+      <li><strong>30-Day Reversion Auto-Rejection Trap:</strong> Minor spelling/address mismatches across PAN, electricity bills &amp; Udyam trigger <em>"Reverted for Clarification"</em>. Missing the 30-day reply forfeits the fee.</li>
+      <li><strong>Outdated Post-Reform Guidance:</strong> Generic chatbots and local agents still cite pre-2026 limits (₹12L / ₹20Cr) instead of the revised April 2026 thresholds.</li>
+    </ul>
+  </div>
+  <div class="chart-box" style="margin:0;">
+    <div class="chart-title">Official Govt Fee vs. Typical Consultant Charge (₹)</div>
+    <svg viewBox="0 0 320 138" width="100%" height="130">
+      <!-- Gridlines -->
+      <line x1="42" y1="15" x2="310" y2="15" stroke="#E2E8F0" stroke-width="0.7"/>
+      <line x1="42" y1="45" x2="310" y2="45" stroke="#E2E8F0" stroke-width="0.7"/>
+      <line x1="42" y1="75" x2="310" y2="75" stroke="#E2E8F0" stroke-width="0.7"/>
+      <line x1="42" y1="105" x2="310" y2="105" stroke="#94A3B8" stroke-width="1"/>
+      <text x="38" y="18" font-size="7" fill="#64748B" text-anchor="end">₹15k</text>
+      <text x="38" y="48" font-size="7" fill="#64748B" text-anchor="end">₹10k</text>
+      <text x="38" y="78" font-size="7" fill="#64748B" text-anchor="end">₹5k</text>
+      <text x="38" y="108" font-size="7" fill="#64748B" text-anchor="end">₹0</text>
+      <!-- Basic -->
+      <rect x="64" y="104" width="22" height="1" fill="#0D9488"/>
+      <rect x="88" y="93" width="22" height="12" fill="#E11D48" rx="1"/>
+      <text x="75" y="101" font-size="6.2" fill="#0F766E" font-weight="700" text-anchor="middle">₹100</text>
+      <text x="99" y="90" font-size="6.2" fill="#BE123C" font-weight="700" text-anchor="middle">₹2k</text>
+      <text x="87" y="117" font-size="7" fill="#1E293B" font-weight="700" text-anchor="middle">Basic</text>
+      <!-- State -->
+      <rect x="152" y="87" width="22" height="18" fill="#0D9488" rx="1"/>
+      <rect x="176" y="72" width="22" height="33" fill="#E11D48" rx="1"/>
+      <text x="163" y="84" font-size="6.2" fill="#0F766E" font-weight="700" text-anchor="middle">₹3k</text>
+      <text x="187" y="69" font-size="6.2" fill="#BE123C" font-weight="700" text-anchor="middle">₹5.5k</text>
+      <text x="175" y="117" font-size="7" fill="#1E293B" font-weight="700" text-anchor="middle">State (mid)</text>
+      <!-- Central -->
+      <rect x="240" y="60" width="22" height="45" fill="#0D9488" rx="1"/>
+      <rect x="264" y="15" width="22" height="90" fill="#E11D48" rx="1"/>
+      <text x="251" y="57" font-size="6.2" fill="#0F766E" font-weight="700" text-anchor="middle">₹7.5k</text>
+      <text x="275" y="12" font-size="6.2" fill="#BE123C" font-weight="700" text-anchor="middle">₹15k</text>
+      <text x="263" y="117" font-size="7" fill="#1E293B" font-weight="700" text-anchor="middle">Central</text>
+      <!-- Legend -->
+      <rect x="78" y="127" width="8" height="7" fill="#0D9488" rx="1"/>
+      <text x="89" y="133.5" font-size="6.8" fill="#334155">Official Govt Fee (1 yr)</text>
+      <rect x="185" y="127" width="8" height="7" fill="#E11D48" rx="1"/>
+      <text x="196" y="133.5" font-size="6.8" fill="#334155">Typical Consultant Fee</text>
+    </svg>
+    <div class="caption">Source: FSSAI FoSCoS fee schedule &amp; India compliance consultant midpoint pricing (2025–2026).</div>
+  </div>
+</div>
+
+<!-- ═══ SECTION 2: APRIL 2026 REFORM ═══ -->
+<div class="page-break"></div>
+<h2><span class="num">02</span> Why Now? Anchored on the April 2026 FSSAI Reform</h2>
+<p>
+  In March 2026 (effective <strong>April 1, 2026</strong>), MoHFW and FSSAI overhauled licensing tiers following NITI Aayog's
+  High-Level Committee on Non-Financial Regulatory Reforms. Most generic AI models and blog posts still give <em>wrong</em>
+  answers based on pre-2026 thresholds. KhaadyaSetu externalizes policy thresholds into a versioned YAML file
+  (<code>fssai_rules_2026_04.yaml</code>), enabling 5-minute regulatory updates with zero model retraining.
+</p>
+<table>
+  <thead>
+    <tr><th style="width:22%">FSSAI Dimension</th><th style="width:20%">Pre-2026 (Outdated)</th><th style="width:28%">New Rule (Eff. April 1, 2026)</th><th style="width:30%">Impact on Generic LLMs / Agents</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Basic Registration</strong><br>(Form A · ₹100/yr)</td><td>Up to ₹12 Lakh</td><td><strong>Up to ₹1.5 Crore</strong> (12.5× expansion)</td><td>Wrongly pushes ₹15L–₹1.5Cr units into costly State Licenses.</td></tr>
+    <tr><td><strong>State License</strong><br>(Form B · ₹2K–₹5K/yr)</td><td>₹12 Lakh – ₹20 Crore</td><td><strong>Above ₹1.5 Crore – ₹50 Crore</strong></td><td>Over-prescribes blueprints &amp; lab tests for newly exempt micro-FBOs.</td></tr>
+    <tr><td><strong>Central License</strong><br>(Form B · ₹7.5K/yr)</td><td>&gt; ₹20 Crore + special</td><td><strong>&gt; ₹50 Crore</strong> (+ mandatory importers, exporters, e-comm, multi-state)</td><td>Misses turnover-independent triggers like Amazon/Swiggy onboarding.</td></tr>
+    <tr><td><strong>Validity &amp; Renewal</strong></td><td>1–5 year renewal cycle</td><td><strong>Perpetual validity</strong> (annual fees &amp; compliance filings still apply)</td><td>Gives outdated renewal checklists instead of annual fee obligations.</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══ SECTION 3: PROPOSED SOLUTION & GUARDRAILS ═══ -->
+<h2><span class="num">03</span> Proposed Solution &amp; Strict PS 3 Authority Guardrails</h2>
+<p>
+  <strong>KhaadyaSetu</strong> uses a <strong>neuro-symbolic architecture</strong> that strictly separates natural Hinglish
+  conversation from regulatory decision-making. The LLM <em>never</em> decides eligibility: it listens, asks minimum-necessary
+  clarifying questions, extracts typed JSON facts, and explains results in simple Hinglish. A pure-Python
+  <strong>Deterministic Policy Engine</strong> owns every pathway decision, requirement classification, and official citation.
+</p>
+<div class="two-col">
+  <div class="card teal">
+    <h3>What KhaadyaSetu IS (In-Scope)</h3>
+    <ul>
+      <li>Single narrow journey: <strong>FSSAI Registration / License / Tatkal</strong>.</li>
+      <li>Hinglish voice-first intake handling code-mix &amp; kitchen/shop noise.</li>
+      <li>4-state requirement output: <em>Applicable, Conditional, Inapplicable, Unresolved</em>.</li>
+      <li><strong>Anti-Reversion Shield:</strong> Cross-doc OCR check (PAN, Bill, Rent Deed, Udyam) flagging spelling/address mismatches pre-filing.</li>
+      <li><strong>Live Pathway-Flip Engine:</strong> Re-evaluates instantly if a spoken fact changes.</li>
+      <li>Outputs structured <strong>Decision Pack (JSON + PDF)</strong> + Draft Mock Form A/B.</li>
+    </ul>
+  </div>
+  <div class="card coral">
+    <h3>Strict Non-Goals (PS 3 Exclusions)</h3>
+    <ul>
+      <li><strong>NO</strong> live FoSCoS API submissions or fee payments.</li>
+      <li><strong>NO</strong> claims of regulatory approval or compliance certification.</li>
+      <li><strong>NO</strong> general MSME chatbot (refuses GST, tax, loans, sales queries).</li>
+      <li><strong>NO</strong> URL-dump wrapper pointing back to government portals.</li>
+      <li><strong>NO</strong> speculative guessing on ambiguous food categories → escalates.</li>
+      <li><strong>NO</strong> unnecessary PII hoarding (PAN/Aadhaar masked in logs).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2 ═══ -->
+<div class="page-break"></div>
+
+<!-- ═══ SECTION 4: MANDATORY DEMO SCENARIOS & RULE MATRIX ═══ -->
+<h2><span class="num">04</span> Key Features &amp; Coverage of All 5 Mandatory PS 3 Scenarios</h2>
+<p>
+  Sample Persona: <strong>Sunita Sharma — "Maa Ki Rasoi Pickles &amp; Spices", Jaipur</strong> (Udyam micro-unit, projected
+  ₹40L annual turnover, homemade achaar &amp; spice mixes). Every mandatory PS 3 stress condition is built into the core state machine:
+</p>
+<table>
+  <thead>
+    <tr><th style="width:22%">PS 3 Mandatory Scenario</th><th style="width:27%">Hinglish Trigger / Fact Input</th><th style="width:31%">Deterministic System Behavior</th><th style="width:20%">Audit Output</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Fact Change Flips Pathway</strong></td>
+      <td><em>"Ab hum Amazon aur Swiggy pe bhi sell karne ki soch rahe hain."</em></td>
+      <td>Re-runs <code>fssai_rules_2026_04.yaml</code> live. ₹40L mfg alone was Basic (Form A); e-comm flag flips pathway → <strong>Central License (Form B)</strong>.</td>
+      <td><span class="badge b-indigo">Diff Log</span> Basic → Central (+₹7,400 fee, +4 docs)</td>
+    </tr>
+    <tr>
+      <td><strong>2. Missing Info / Document</strong></td>
+      <td>Rent agreement or NABL water test report not yet uploaded.</td>
+      <td>Blocks mock filing finalization. Marks item <em>Pending</em>, explains exact format and issuing lab/authority in plain Hinglish.</td>
+      <td><span class="badge b-amber">Pending</span> Blocker checklist item + source</td>
+    </tr>
+    <tr>
+      <td><strong>3. Ambiguous Eligibility</strong></td>
+      <td><em>"Homemade fermented achaar + herbal immunity powder mix."</em></td>
+      <td>Detects hybrid food + proprietary/nutraceutical overlap. Cannot cleanly assign a single standard KoB product code.</td>
+      <td><span class="badge b-coral">Unresolved</span> Queued for official clarity</td>
+    </tr>
+    <tr>
+      <td><strong>4. Does Not Meet Requirement</strong></td>
+      <td>User asks for <strong>Tatkal</strong> license for a manufacturing unit.</td>
+      <td>Deterministically rejects Tatkal eligibility (restricted to low-risk retail, wholesale, transport) and routes to standard Form B.</td>
+      <td><span class="badge b-gray">Inapplicable</span> Clause cited</td>
+    </tr>
+    <tr>
+      <td><strong>5. Authority Clarification / Escalation</strong></td>
+      <td>Udyam name <em>"Sunita Devi"</em> ≠ PAN <em>"Sunita Sharma"</em> + hybrid product.</td>
+      <td>Flags cross-doc reversion risk + drops confidence. Refuses to certify readiness and drafts a structured escalation package.</td>
+      <td><span class="badge b-coral">Escalation</span> Officer Memo (JSON + PDF)</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══ SECTION 5: ARCHITECTURE & IMPLEMENTATION ═══ -->
+<h2><span class="num">05</span> Technical Architecture &amp; Implementation Approach</h2>
+<div class="flow-grid">
+  <div class="flow-step s1">
+    <div class="stitle">1. Voice &amp; Doc Intake</div>
+    <ul>
+      <li>Sarvam Saaras STT (Hinglish code-mix + noise)</li>
+      <li>Bulbul V4 Flash TTS (&lt;250ms WebSocket)</li>
+      <li>PaddleOCR / DocTR doc field extraction</li>
+      <li>Mobile-first Web Mic UI</li>
+    </ul>
+  </div>
+  <div class="flow-step s2">
+    <div class="stitle">2. State &amp; Orchestration</div>
+    <ul>
+      <li>LangGraph deterministic state machine</li>
+      <li>Minimum-fact slot collector</li>
+      <li>PII masking middleware</li>
+      <li>Append-only JSONL audit log</li>
+    </ul>
+  </div>
+  <div class="flow-step s3">
+    <div class="stitle">3. Policy + RAG Core</div>
+    <ul>
+      <li>Python Rule Engine + versioned YAML (Apr 2026)</li>
+      <li>4-state requirement classifier</li>
+      <li>Qdrant vector store (Official FSSAI &amp; PIB only)</li>
+      <li>Inline clause citations</li>
+    </ul>
+  </div>
+  <div class="flow-step s4">
+    <div class="stitle">4. Outputs &amp; Guardrails</div>
+    <ul>
+      <li>Regulatory-Readiness Decision Pack (JSON+PDF)</li>
+      <li>Draft Mock Form A / Form B</li>
+      <li>Pathway-Flip Diff summary</li>
+      <li>Officer Escalation Memo</li>
+    </ul>
+  </div>
+</div>
+
+<h3>8-Week Phased Build Plan</h3>
+<table>
+  <thead>
+    <tr><th style="width:16%">Phase</th><th style="width:24%">Milestone</th><th style="width:40%">Key Deliverables</th><th style="width:20%">Exit Criteria</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Phase 1 (Wk 1–2)</strong></td><td>Policy Rulebook &amp; Corpus</td><td>Encode <code>fssai_rules_2026_04.yaml</code>, ingest PIB/FoSCoS manuals, map KoB &amp; doc matrices.</td><td>40/40 deterministic unit tests pass.</td></tr>
+    <tr><td><strong>Phase 2 (Wk 3–4)</strong></td><td>Voice + Orchestrator</td><td>Integrate Sarvam STT/TTS, LangGraph state machine, min-fact slot prompts &amp; live re-evaluation.</td><td>End-to-end Hinglish turn &lt;1.8s.</td></tr>
+    <tr><td><strong>Phase 3 (Wk 5–6)</strong></td><td>OCR Gate &amp; Exporters</td><td>Build cross-doc mismatch checker (fuzzy name/address/PAN), PDF/JSON Decision Pack &amp; Mock Form A/B.</td><td>≥95% mismatch recall on mock docs.</td></tr>
+    <tr><td><strong>Phase 4 (Wk 7–8)</strong></td><td>Red-Team &amp; Evaluation</td><td>Run 50 Hinglish journeys + 20 adversarial/noise cases; compare vs. vanilla-LLM baseline.</td><td>Published failure log &amp; cost report.</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══ SECTION 6: UNIT ECONOMICS, LATENCY & EVALUATION ═══ -->
+<div class="page-break"></div>
+<h2><span class="num">06</span> Unit Economics, Latency Budget &amp; Evaluation Harness</h2>
+<div class="two-col">
+  <div>
+    <h3>Per-Session Operating Cost (6-Min MSME Journey)</h3>
+    <table style="margin-top:4px;">
+      <thead><tr><th>Component</th><th>2026 Published Rate</th><th style="text-align:right">Est. Cost</th></tr></thead>
+      <tbody>
+        <tr><td>STT (Sarvam Saaras, 4 min user)</td><td>~₹0.50 / min (₹30/hr)</td><td style="text-align:right">₹2.00</td></tr>
+        <tr><td>TTS (Bulbul V4 Flash, ~1K chars)</td><td>~₹2.00 / 1,000 chars</td><td style="text-align:right">₹2.00</td></tr>
+        <tr><td>LLM Extract &amp; Explain (~7K tok)</td><td>Frontier mini/flash tier</td><td style="text-align:right">₹0.80</td></tr>
+        <tr><td>OCR + Rule Engine + PDF</td><td>Self-hosted lightweight</td><td style="text-align:right">₹0.30</td></tr>
+        <tr style="background:#F0FDFA;"><td><strong>TOTAL PER COMPLETE JOURNEY</strong></td><td><strong>99.7% below ₹2K agent</strong></td><td style="text-align:right"><strong>₹5.10</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="caption">Optional Bhashini API fallback (free for POCs/govt pilots) for regional-language expansion beyond Hinglish.</div>
+  </div>
+  <div class="chart-box" style="margin:0;">
+    <div class="chart-title">Target Turn-Around Latency Budget (~1.25s – 1.80s)</div>
+    <svg viewBox="0 0 320 124" width="100%" height="114">
+      <!-- Bar 1 -->
+      <text x="6" y="18" font-size="7.4" fill="#1E293B" font-weight="600">STT Streaming Transcript</text>
+      <text x="312" y="18" font-size="7.4" fill="#4338CA" font-weight="700" text-anchor="end">450 ms</text>
+      <rect x="6" y="23" width="306" height="9" fill="#E2E8F0" rx="4"/>
+      <rect x="6" y="23" width="108" height="9" fill="#4338CA" rx="4"/>
+      <!-- Bar 2 -->
+      <text x="6" y="47" font-size="7.4" fill="#1E293B" font-weight="600">LLM Intent + JSON Extraction</text>
+      <text x="312" y="47" font-size="7.4" fill="#161622" font-weight="700" text-anchor="end">550 ms</text>
+      <rect x="6" y="52" width="306" height="9" fill="#E2E8F0" rx="4"/>
+      <rect x="6" y="52" width="132" height="9" fill="#161622" rx="4"/>
+      <!-- Bar 3 -->
+      <text x="6" y="76" font-size="7.4" fill="#1E293B" font-weight="600">Deterministic Policy Evaluation</text>
+      <text x="312" y="76" font-size="7.4" fill="#0D9488" font-weight="700" text-anchor="end">15 ms</text>
+      <rect x="6" y="81" width="306" height="9" fill="#E2E8F0" rx="4"/>
+      <rect x="6" y="81" width="10" height="9" fill="#0D9488" rx="4"/>
+      <!-- Bar 4 -->
+      <text x="6" y="105" font-size="7.4" fill="#1E293B" font-weight="600">TTS First-Byte Audio (Bulbul Flash)</text>
+      <text x="312" y="105" font-size="7.4" fill="#C98A00" font-weight="700" text-anchor="end">240 ms</text>
+      <rect x="6" y="110" width="306" height="9" fill="#E2E8F0" rx="4"/>
+      <rect x="6" y="110" width="58" height="9" fill="#C98A00" rx="4"/>
+    </svg>
+  </div>
+</div>
+
+<div class="card navy" style="margin-top:6px;">
+  <h3>Evaluation Harness &amp; EY Rubric Alignment (100% Weight Coverage)</h3>
+  <p style="font-size:8.1pt; color:#CBD5E1; margin-bottom:4px;">
+    <strong>Baseline Comparison:</strong> Benchmark KhaadyaSetu against a vanilla LLM RAG prompt (without deterministic rules) on
+    <strong>50 scripted Hinglish journeys</strong> (clean, noisy kitchen, regional accents) + <strong>20 adversarial edge cases</strong>.
+    Track <em>Pathway F1 (≥98%)</em>, <em>Cross-Doc Mismatch Recall (≥95%)</em>, <em>Citation Faithfulness (100%)</em>, and <em>WER under noise</em> — openly disclosing every misheard lakh/crore number or unresolved code failure.
+  </p>
+  <p style="font-size:7.8pt; color:#FFE600; font-weight:700; margin-bottom:0;">
+    Rubric Map: Outcome Quality (25%) · Indian Speech (20%) · Reliability &amp; Safe Failure (15%) · Technical Execution (15%) · Evidence &amp; Evaluation (10%) · Latency &amp; Cost (10%) · Billion Voices Reality Test (5%)
+  </p>
+</div>
+
+<!-- ═══ SECTION 7: SOURCES ═══ -->
+<h2><span class="num">07</span> Verified Market Research &amp; Official Policy Sources</h2>
+<ul class="sources">
+  <li><strong>MoHFW / Press Information Bureau (March 2026):</strong> FSSAI licensing threshold reform effective April 1, 2026 (Basic up to ₹1.5 Cr, State ₹1.5–₹50 Cr, Central &gt;₹50 Cr) and perpetual validity update.</li>
+  <li><strong>FSSAI FoSCoS Portal (foscos.fssai.gov.in):</strong> ~74.33 lakh active FSSAI licenses/registrations (mid-2026, ~61.79 lakh Basic), Tatkal eligibility categories, official fee schedule, and 30-day reversion rules.</li>
+  <li><strong>Ministry of MSME — Udyam &amp; UAP (Late 2026):</strong> 10+ crore cumulative registrations (~5.70 Cr Udyam + ~4.70 Cr UAP); 99.39% micro-enterprises; 37.8% women-led; ~31% GDP &amp; ~48.5% export share.</li>
+  <li><strong>Sarvam AI &amp; Bhashini (2025–2026):</strong> Published pricing &amp; benchmarks — Sarvam Saaras STT (~₹30/hr), Bulbul V4 Flash TTS (~₹2/1,000 chars, &lt;250ms first-byte latency); Bhashini public API POC model.</li>
+  <li><strong>EY Techathon 7.0 Official Case Study:</strong> Problem Statement 3 — Challenge III: AI for Every Business.</li>
+</ul>
+
+</body>
+</html>
