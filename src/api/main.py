@@ -13,6 +13,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.api.documents import router as documents_router
+from src.api.exports import SESSION_STATES, router as exports_router
 from src.audio.sarvam import SarvamVoiceClient
 from src.audio.stt_saaras import SaarasSTTClient
 from src.audio.tts_bulbul import BulbulTTSClient
@@ -72,6 +74,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "X-Session-Id"],
 )
+app.include_router(documents_router)
+app.include_router(exports_router)
 
 
 @app.middleware("http")
@@ -172,6 +176,12 @@ async def process_v1_turn(req: V1TurnRequest) -> Dict[str, Any]:
         ocr_documents=req.documents or [],
     )
     out = graph.run(state, stt_ms=stt.stt_ms, extra_cost_inr=stt.est_cost_inr)
+    if out.policy_verdict is not None:
+        SESSION_STATES[req.session_id] = {
+            "facts": out.facts,
+            "evaluation": out.policy_verdict,
+            "diff": out.pathway_flip_diff,
+        }
     tts = await tts_client.synthesize(out.reply_hinglish)
     out.latency_breakdown_ms["tts_ttfb_ms"] = tts.tts_ttfb_ms
     out.est_cost_inr = round(out.est_cost_inr + tts.est_cost_inr, 4)
